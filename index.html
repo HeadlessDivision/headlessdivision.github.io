@@ -73,6 +73,9 @@
 
   /* Carousel */
   .hero { position: relative; aspect-ratio: 16 / 9; background: #1e1e1e; overflow: hidden; }
+  /* Una capa por juego: se cambia con fundido, sin recargar el vídeo */
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease; }
+  .slide.active { opacity: 1; }
   .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
   .hero-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 0 96px; }
   .hero-logo { height: auto; max-width: 760px; display: block; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.6)); }
@@ -85,7 +88,10 @@
   .arrow.next { right: 24px; }
 
   .game-bar { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; padding: 32px clamp(20px, 3vw, 48px); border-bottom: 1px solid #2a2a2a; }
-  .game-line { flex: 1 1 360px; max-width: 760px; margin: 0; color: #d6d6d6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  /* Todas las descripciones en la misma celda: la altura es la de la más larga y no salta al cambiar */
+  .game-line { flex: 1 1 360px; max-width: 760px; margin: 0; color: #d6d6d6; display: grid; }
+  .game-line span { grid-area: 1 / 1; visibility: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .game-line span.active { visibility: visible; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn { border: 2px solid #f2f2f2; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 6px; letter-spacing: 0.06em; display: inline-flex; align-items: center; }
   .btn-steam { border-color: #66c0f4; background: linear-gradient(90deg, #1b2838, #2a475e); color: #ffffff; padding: 10px 20px 10px 12px; gap: 12px; }
@@ -121,7 +127,7 @@
     .lang button { min-width: 32px; min-height: 32px; }
     .btn-discord { padding: 8px 12px; }
     .d-long { display: none; } .d-short { display: inline; }
-    .game-line { display: block; -webkit-line-clamp: unset; overflow: visible; }
+    .game-line span { display: block; -webkit-line-clamp: unset; overflow: visible; }
     .buttons { flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
     .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; font-size: 12px; letter-spacing: 0.03em; padding: 10px 8px; }
     .btn-steam { padding: 8px 10px 8px 8px; gap: 6px; }
@@ -170,10 +176,7 @@
 
     <section aria-label="Juegos">
       <div class="hero">
-        <video id="heroVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-        <div class="hero-overlay">
-          <img id="heroLogo" class="hero-logo" src="" alt="">
-        </div>
+        <div id="slides"></div>
         <div class="dots" id="dots"></div>
         <button type="button" class="arrow prev" id="prev" data-i18n-aria="prev" aria-label="Juego anterior">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
@@ -263,8 +266,8 @@ const GAMES = [
     presskit: 'https://app.notion.com/p/RESEED-Press-Kit-2694c7cbff06804ab394e2f254136a04',
     trailer: 'https://www.youtube.com/watch?v=nlsVg_DSBM8',
     line: {
-      es: '¿Y si jugaras a un plataformas sin poder ver las trampas? Rescata las últimas semillas de un planeta corrupto usando solo tu memoria.',
-      en: 'What if you were playing a platformer, but could not see the traps? Rescue the last seeds of a corrupted planet using only your memory.'
+      es: '¿Y si jugaras a un plataformas sin ver las trampas? Rescata las últimas semillas de un planeta corrupto usando solo tu memoria.',
+      en: 'What if you played a platformer without seeing the traps? Rescue the last seeds of a corrupted planet using only your memory.'
     }
   },
   {
@@ -274,8 +277,8 @@ const GAMES = [
     presskit: 'https://drive.google.com/drive/folders/1JFWELGP7Rtrc6QVU81X8SpfjOkYKYjh3',
     trailer: 'https://www.youtube.com/watch?v=hArxu6Vtmuo',
     line: {
-      es: 'Roguelite de acción en un microcosmos letal: lánzate a mundos plagados de virus y devuélveles su propio infierno de balas.',
-      en: 'An action roguelite in a deadly microcosm: dive into virus-infested worlds and send their bullet hell right back at them.'
+      es: 'Roguelite de acción en un microcosmos letal: lánzate a mundos plagados de virus y devuélveles todo su propio infierno de balas.',
+      en: 'An action roguelite set in a deadly microcosm: dive into virus-infested worlds and send their bullet hell right back at them.'
     }
   }
 ];
@@ -284,20 +287,57 @@ let current = 0;
 let lang = (localStorage.getItem('hd-lang') || (navigator.language || 'es').slice(0, 2)) === 'en' ? 'en' : 'es';
 
 const $ = (id) => document.getElementById(id);
-const video = $('heroVideo');
+
+// Una capa (vídeo + logo) y una descripción por juego, creadas una sola vez.
+// El vídeo de cada juego se descarga la primera vez que se muestra; mientras, se ve su póster.
+const slides = GAMES.map((g) => {
+  const s = document.createElement('div');
+  s.className = 'slide';
+  const v = document.createElement('video');
+  v.muted = true; v.loop = true; v.playsInline = true;
+  v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+  v.preload = 'auto';
+  v.poster = g.poster;
+  v.setAttribute('aria-hidden', 'true');
+  const overlay = document.createElement('div');
+  overlay.className = 'hero-overlay';
+  const logo = document.createElement('img');
+  logo.className = 'hero-logo';
+  logo.src = g.logo; logo.alt = g.name; logo.style.width = g.logoWidth;
+  overlay.appendChild(logo);
+  s.append(v, overlay);
+  $('slides').appendChild(s);
+  return s;
+});
+const lines = GAMES.map(() => $('gameLine').appendChild(document.createElement('span')));
+
+function showSlide() {
+  slides.forEach((s, k) => {
+    const v = s.querySelector('video');
+    const on = k === current;
+    s.classList.toggle('active', on);
+    s.setAttribute('aria-hidden', on ? 'false' : 'true');
+    lines[k].classList.toggle('active', on);
+    if (on) {
+      if (!v.getAttribute('src')) v.src = GAMES[k].video;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    } else {
+      v.pause();
+    }
+  });
+}
+
+function goTo(k) {
+  current = (k + GAMES.length) % GAMES.length;
+  showSlide();
+  renderGame();
+}
 
 function renderGame() {
   const g = GAMES[current];
   const t = T[lang];
-  video.poster = g.poster;
-  video.src = g.video;
-  video.muted = true;
-  const p = video.play();
-  if (p && p.catch) p.catch(() => {});
-  $('heroLogo').src = g.logo;
-  $('heroLogo').alt = g.name;
-  $('heroLogo').style.width = g.logoWidth;
-  $('gameLine').textContent = g.line[lang];
+  lines.forEach((el, k) => { el.textContent = GAMES[k].line[lang]; });
   $('btnSteam').href = g.steam;
   $('steamLabel').textContent = g.released ? t.buy : t.wish;
   $('steamShort').textContent = g.released ? t.buyShort : t.wishShort;
@@ -326,15 +366,15 @@ GAMES.forEach((g, k) => {
   const b = document.createElement('button');
   b.type = 'button';
   b.appendChild(document.createElement('span'));
-  b.addEventListener('click', () => { current = k; renderGame(); });
+  b.addEventListener('click', () => goTo(k));
   dots.appendChild(b);
 });
 
 // Con un solo juego se ocultan flechas y puntos
 if (GAMES.length < 2) { $('prev').hidden = true; $('next').hidden = true; dots.hidden = true; }
 
-$('prev').addEventListener('click', () => { current = (current - 1 + GAMES.length) % GAMES.length; renderGame(); });
-$('next').addEventListener('click', () => { current = (current + 1) % GAMES.length; renderGame(); });
+$('prev').addEventListener('click', () => goTo(current - 1));
+$('next').addEventListener('click', () => goTo(current + 1));
 
 document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
   lang = b.dataset.lang;
@@ -352,6 +392,7 @@ symbol.addEventListener('click', (e) => {
 symbol.querySelector('.half-b').addEventListener('animationend', () => symbol.classList.remove('falling'));
 
 $('year').textContent = new Date().getFullYear();
+showSlide();
 renderLang();
 </script>
 </body>
