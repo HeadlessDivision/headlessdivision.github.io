@@ -22,6 +22,34 @@
   .site-header .wrap { padding: 14px clamp(20px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 14px; }
   .brand img { display: block; width: auto; }
+
+  /* Símbolo partido en dos (Logo_1 + Logo_2): se separa al pasar el ratón y se cae al hacer clic */
+  .hd-symbol { position: relative; display: block; height: 40px; aspect-ratio: 501 / 556; cursor: pointer; z-index: 10; }
+  .hd-symbol .half { position: absolute; height: auto; max-width: none; transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .hd-symbol .half-a { left: -29.22%; top: -17.64%; width: 111.54%; }
+  .hd-symbol .half-b { left: 27.45%; top: 23.82%; width: 88.81%; }
+  .hd-symbol:hover .half-a { transform: translate(-6%, -5%) rotate(-10deg); }
+  .hd-symbol:hover .half-b { transform: translate(7%, 6%) rotate(14deg); }
+  .hd-symbol.falling .half-a { animation: fall-a 1.3s ease-in forwards; }
+  .hd-symbol.falling .half-b { animation: fall-b 1.3s ease-in forwards; }
+  @keyframes fall-a {
+    0%   { transform: none; opacity: 1; }
+    12%  { transform: translate(-10%, -14%) rotate(-18deg); opacity: 1; }
+    60%  { transform: translate(-50%, 750%) rotate(-240deg); opacity: 0; }
+    61%  { transform: translate(0, -120%) rotate(0); opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    100% { transform: none; opacity: 1; }
+  }
+  @keyframes fall-b {
+    0%   { transform: none; opacity: 1; }
+    14%  { transform: translate(12%, -10%) rotate(22deg); opacity: 1; }
+    64%  { transform: translate(70%, 820%) rotate(300deg); opacity: 0; }
+    65%  { transform: translate(0, -140%) rotate(0); opacity: 0; animation-timing-function: cubic-bezier(0.34, 1.56, 0.64, 1); }
+    100% { transform: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hd-symbol .half { transition: none; animation: none !important; }
+    .hd-symbol:hover .half-a, .hd-symbol:hover .half-b { transform: none; }
+  }
   .nav { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; font-weight: 600; font-size: 14px; }
   .nav a { color: #0a0a0a; }
   .lang { display: flex; gap: 2px; }
@@ -109,7 +137,10 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="./">
-      <img class="hd-symbol" src="assets/img/hd-symbol.png" alt="" style="height: 40px">
+      <span class="hd-symbol" aria-hidden="true">
+        <img class="half half-a" src="assets/img/Logo_1.png" alt="">
+        <img class="half half-b" src="assets/img/Logo_2.png" alt="">
+      </span>
       <img class="hd-text" src="assets/img/hd-text.png" alt="Headless Division" style="height: 36px">
     </a>
     <nav class="nav" aria-label="Redes">
@@ -301,6 +332,15 @@ document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('cli
   try { localStorage.setItem('hd-lang', lang); } catch (e) {}
   renderLang();
 }));
+
+// Logo: al hacer clic las dos mitades se separan, caen y vuelven
+const symbol = document.querySelector('.hd-symbol');
+symbol.addEventListener('click', (e) => {
+  e.preventDefault();
+  if (symbol.classList.contains('falling')) return;
+  symbol.classList.add('falling');
+});
+symbol.querySelector('.half-b').addEventListener('animationend', () => symbol.classList.remove('falling'));
 
 $('year').textContent = new Date().getFullYear();
 renderLang();
