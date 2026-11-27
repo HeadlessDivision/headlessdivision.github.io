@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/img/hd-symbol.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root { --box: max(68vw, 900px); }
   * { box-sizing: border-box; }
@@ -28,6 +28,7 @@
   .lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: 4px; background: transparent; color: #6b6b6b; font: inherit; font-weight: 700; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: #0a0a0a; color: #ffffff; }
   .btn-discord { background: #5865f2; color: #ffffff !important; padding: 10px 16px; border-radius: 6px; display: inline-flex; align-items: center; min-height: 24px; }
+  .d-short, .s-short { display: none; }
 
   /* Main box */
   .page { padding: clamp(12px, 2vw, 32px); }
@@ -52,12 +53,13 @@
   .btn { border: 2px solid #f2f2f2; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 6px; letter-spacing: 0.06em; display: inline-flex; align-items: center; }
   .btn-steam { border-color: #66c0f4; background: linear-gradient(90deg, #1b2838, #2a475e); color: #ffffff; padding: 10px 20px 10px 12px; gap: 12px; }
   .btn[hidden] { display: none; }
+  .steam-icon { display: block; flex: none; }
 
   /* Team */
   .team { background: #171717; padding: clamp(56px, 6vw, 96px) clamp(20px, 3vw, 48px); }
   .team-inner { display: flex; flex-wrap: wrap; gap: 64px; align-items: center; }
   .team-text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px; }
-  .tag { font-family: Silkscreen, monospace; font-size: 14px; letter-spacing: 0.1em; }
+  .tag { font-size: 14px; font-weight: 600; letter-spacing: 0.1em; }
   .team h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.2; }
   .team p { margin: 0; color: #b8b8b8; max-width: 560px; }
   .members { flex: 1 1 420px; max-width: 720px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
@@ -74,10 +76,31 @@
   .legal a { color: #9a9a9a; }
 
   @media (max-width: 700px) {
+    .site-header .wrap { padding: 10px 4px; gap: 12px; flex-wrap: nowrap; }
+    .brand { gap: 8px; }
+    .brand .hd-symbol { height: 28px !important; }
+    .brand .hd-text { height: 22px !important; }
+    .nav { gap: 8px; font-size: 13px; flex-wrap: nowrap; }
+    .nav-social { display: none; }
+    .lang button { min-width: 32px; min-height: 32px; }
+    .btn-discord { padding: 8px 12px; }
+    .d-long { display: none; } .d-short { display: inline; }
+    .buttons { flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
+    .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; font-size: 12px; letter-spacing: 0.03em; padding: 10px 8px; }
+    .btn-steam { padding: 8px 10px 8px 8px; gap: 6px; }
+    .btn-steam .steam-icon { width: 20px; height: 20px; }
+    .s-long { display: none; } .s-short { display: inline; }
     .hero-overlay { padding: 0 64px; }
     .arrow { width: 40px; height: 40px; }
     .arrow.prev { left: 10px; } .arrow.next { right: 10px; }
     .members { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
+  @media (max-width: 360px) {
+    .game-bar { padding-left: 14px; padding-right: 14px; }
+    .buttons { gap: 6px; }
+    .btn { font-size: 11px; letter-spacing: 0.02em; padding: 9px 6px; }
+    .btn-steam { padding: 7px 8px 7px 6px; gap: 5px; }
+    .btn-steam .steam-icon { width: 18px; height: 18px; }
   }
 </style>
 </head>
@@ -86,18 +109,18 @@
 <header class="site-header">
   <div class="wrap">
     <a class="brand" href="./">
-      <img src="assets/img/hd-symbol.png" alt="" style="height: 40px">
-      <img src="assets/img/hd-text.png" alt="Headless Division" style="height: 36px">
+      <img class="hd-symbol" src="assets/img/hd-symbol.png" alt="" style="height: 40px">
+      <img class="hd-text" src="assets/img/hd-text.png" alt="Headless Division" style="height: 36px">
     </a>
     <nav class="nav" aria-label="Redes">
-      <a href="https://x.com/HeadlessDiv" target="_blank" rel="noopener">X</a>
-      <a href="https://www.tiktok.com/@headless_division" target="_blank" rel="noopener">TikTok</a>
-      <a href="https://www.youtube.com/@HeadlessDivision" target="_blank" rel="noopener">YouTube</a>
+      <a class="nav-social" href="https://x.com/HeadlessDiv" target="_blank" rel="noopener">X</a>
+      <a class="nav-social" href="https://www.tiktok.com/@headless_division" target="_blank" rel="noopener">TikTok</a>
+      <a class="nav-social" href="https://www.youtube.com/@HeadlessDivision" target="_blank" rel="noopener">YouTube</a>
       <div class="lang" role="group" aria-label="Idioma / Language">
         <button type="button" data-lang="es" aria-pressed="true">ES</button>
         <button type="button" data-lang="en" aria-pressed="false">EN</button>
       </div>
-      <a class="btn-discord" href="https://discord.gg/F85VcJmTRs" target="_blank" rel="noopener" data-i18n="discord">Únete a Discord</a>
+      <a class="btn-discord" href="https://discord.gg/F85VcJmTRs" target="_blank" rel="noopener"><span class="d-long" data-i18n="discord">Únete a Discord</span><span class="d-short">Discord</span></a>
     </nav>
   </div>
 </header>
@@ -124,17 +147,8 @@
         <p class="game-line" id="gameLine"></p>
         <div class="buttons">
           <a class="btn btn-steam" id="btnSteam" href="#" target="_blank" rel="noopener">
-            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
-              <circle cx="16" cy="16" r="15" fill="#ffffff"/>
-              <path d="M1.4 19.6l8.2 3.4 9.8-7.2" fill="none" stroke="#1b2838" stroke-width="3.2" stroke-linecap="round"/>
-              <circle cx="20.6" cy="11.6" r="5.6" fill="#1b2838"/>
-              <circle cx="20.6" cy="11.6" r="3.7" fill="#ffffff"/>
-              <circle cx="20.6" cy="11.6" r="2.4" fill="#1b2838"/>
-              <circle cx="10.4" cy="22.4" r="3.9" fill="#1b2838"/>
-              <circle cx="10.4" cy="22.4" r="2" fill="#ffffff"/>
-              <circle cx="10.4" cy="22.4" r="1" fill="#1b2838"/>
-            </svg>
-            <span id="steamLabel"></span>
+            <img class="steam-icon" src="assets/img/steam-logo.png" alt="" width="26" height="26">
+            <span class="s-long" id="steamLabel"></span><span class="s-short" id="steamShort"></span>
           </a>
           <a class="btn" id="btnPress" href="#" target="_blank" rel="noopener">PRESS KIT</a>
           <a class="btn" id="btnTrailer" href="#" target="_blank" rel="noopener" data-i18n="trailer">TRÁILER</a>
@@ -183,14 +197,14 @@
 const T = {
   es: {
     discord: 'Únete a Discord', prev: 'Juego anterior', next: 'Juego siguiente', see: 'Ver ',
-    buy: 'COMPRAR EN STEAM', wish: 'WISHLIST EN STEAM', trailer: 'TRÁILER',
+    buy: 'COMPRAR EN STEAM', wish: 'WISHLIST EN STEAM', buyShort: 'COMPRAR', wishShort: 'WISHLIST', trailer: 'TRÁILER',
     teamTag: 'EL EQUIPO', teamTitle: 'Un estudio indie de Barcelona',
     teamText: 'Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.',
     questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.', legal: 'Aviso legal', privacy: 'Privacidad'
   },
   en: {
     discord: 'Join our Discord', prev: 'Previous game', next: 'Next game', see: 'Show ',
-    buy: 'BUY ON STEAM', wish: 'WISHLIST ON STEAM', trailer: 'TRAILER',
+    buy: 'BUY ON STEAM', wish: 'WISHLIST ON STEAM', buyShort: 'BUY', wishShort: 'WISHLIST', trailer: 'TRAILER',
     teamTag: 'THE TEAM', teamTitle: 'An indie studio from Barcelona',
     teamText: 'Three headless guys (literally, check the name) making short games in our free time, just for fun.',
     questions: 'Questions? Write to us at', rights: 'All rights reserved.', legal: 'Legal notice', privacy: 'Privacy'
@@ -246,6 +260,7 @@ function renderGame() {
   $('gameLine').textContent = g.line[lang];
   $('btnSteam').href = g.steam;
   $('steamLabel').textContent = g.released ? t.buy : t.wish;
+  $('steamShort').textContent = g.released ? t.buyShort : t.wishShort;
   $('btnPress').href = g.presskit || '#';
   $('btnPress').hidden = !g.presskit;
   $('btnTrailer').href = g.trailer || '#';
