@@ -1,40 +1,294 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Headless Division Landing Page</title>
-    <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Headless Division · Indie games from Barcelona</title>
+<meta name="description" content="Headless Division: estudio indie de Barcelona. RESEED y Deflector.">
+<link rel="icon" type="image/png" href="assets/img/hd-symbol.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --box: max(68vw, 900px); }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0a0a0a; color: #f2f2f2; font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 1.55; }
+  a { color: #f2f2f2; text-decoration: none; }
+  a:hover { color: #ffffff; }
+  .wrap { max-width: var(--box); margin: 0 auto; }
+
+  /* Header */
+  .site-header { background: #f2f2f2; color: #0a0a0a; padding: 0 clamp(12px, 2vw, 32px); }
+  .site-header .wrap { padding: 14px clamp(20px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+  .brand { display: flex; align-items: center; gap: 14px; }
+  .brand img { display: block; width: auto; }
+  .nav { display: flex; flex-wrap: wrap; gap: 20px; align-items: center; font-weight: 600; font-size: 14px; }
+  .nav a { color: #0a0a0a; }
+  .lang { display: flex; gap: 2px; }
+  .lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: 4px; background: transparent; color: #6b6b6b; font: inherit; font-weight: 700; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: #0a0a0a; color: #ffffff; }
+  .btn-discord { background: #5865f2; color: #ffffff !important; padding: 10px 16px; border-radius: 6px; display: inline-flex; align-items: center; min-height: 24px; }
+
+  /* Main box */
+  .page { padding: clamp(12px, 2vw, 32px); }
+  .box { background: #111111; border-radius: 14px; overflow: hidden; }
+
+  /* Carousel */
+  .hero { position: relative; aspect-ratio: 16 / 9; background: #1e1e1e; overflow: hidden; }
+  .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+  .hero-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 0 96px; }
+  .hero-logo { height: auto; max-width: 760px; display: block; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.6)); }
+  .dots { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 4px; }
+  .dots button { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #f2f2f2; }
+  .dots button[aria-current="true"] span { background: #f2f2f2; }
+  .arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(242, 242, 242, 0.5); background: transparent; color: #f2f2f2; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .arrow.prev { left: 24px; }
+  .arrow.next { right: 24px; }
+
+  .game-bar { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; padding: 32px clamp(20px, 3vw, 48px); border-bottom: 1px solid #2a2a2a; }
+  .game-line { flex: 1 1 360px; max-width: 760px; margin: 0; color: #d6d6d6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { border: 2px solid #f2f2f2; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 6px; letter-spacing: 0.06em; display: inline-flex; align-items: center; }
+  .btn-steam { border-color: #66c0f4; background: linear-gradient(90deg, #1b2838, #2a475e); color: #ffffff; padding: 10px 20px 10px 12px; gap: 12px; }
+  .btn[hidden] { display: none; }
+
+  /* Team */
+  .team { background: #171717; padding: clamp(56px, 6vw, 96px) clamp(20px, 3vw, 48px); }
+  .team-inner { display: flex; flex-wrap: wrap; gap: 64px; align-items: center; }
+  .team-text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 14px; }
+  .tag { font-family: Silkscreen, monospace; font-size: 14px; letter-spacing: 0.1em; }
+  .team h2 { margin: 0; font-family: 'Space Grotesk', sans-serif; font-size: 38px; line-height: 1.2; }
+  .team p { margin: 0; color: #b8b8b8; max-width: 560px; }
+  .members { flex: 1 1 420px; max-width: 720px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .member { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .member img { width: 100%; max-width: 180px; aspect-ratio: 1; border-radius: 50%; object-fit: cover; background: #262626; display: block; }
+  .member strong { font-size: 14px; font-weight: 600; }
+  .member span { font-size: 12px; color: #9a9a9a; }
+
+  /* Footer */
+  .site-footer { padding: 56px clamp(20px, 3vw, 48px) 32px; text-align: center; display: flex; flex-direction: column; gap: 22px; align-items: center; }
+  .social { display: flex; gap: 20px; flex-wrap: wrap; justify-content: center; font-size: 14px; font-weight: 600; }
+  .site-footer p { margin: 0; color: #b8b8b8; }
+  .legal { width: 100%; border-top: 1px solid #2a2a2a; padding-top: 20px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: center; font-size: 12px; color: #9a9a9a; }
+  .legal a { color: #9a9a9a; }
+
+  @media (max-width: 700px) {
+    .hero-overlay { padding: 0 64px; }
+    .arrow { width: 40px; height: 40px; }
+    .arrow.prev { left: 10px; } .arrow.next { right: 10px; }
+    .members { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  }
+</style>
 </head>
 <body>
-    <aside class="sidebar">
-        <img src="public/images/headlessDivisionLogo.png" alt="Headless Division Logo" class="logo">
-        <nav>
-            <a href="https://www.notion.so/RESEED-Press-Kit-2694c7cbff06804ab394e2f254136a04?source=copy_link" target="_blank">Press Kit</a>
-            <a href="mailto:contact@headlessdivision.com" target="_blank">Contact</a>
-            <div class="socials-icons">
-                <a href="https://x.com/HeadlessDiv" target="_blank"><img class="x-icon" src="public/images/xLogo.png" alt="X"></a>
-                <a href="https://www.youtube.com/@HeadlessDivision" target="_blank"><img class="yt-icon" src="public/images/ytLogo.png" alt="YouTube"></a>
-            </div>
-        </nav>
-        <div class="footer">
-            &copy;Headless Division, All Rights Reserved<br>
-            <a href="#">Terms of Service</a>
-            <a href="#">Privacy Policy</a>
-        </div>
-    </aside>
-    <main class="content">
-        <img src="public/images/reseedLogo.png" alt="RESEED Logo" class="reseed-logo">
-        <div class="game-desc">
-            What if you were playing a platformer, but couldn’t see the traps? In RESEED, your mission is to rescue the
-            last living seeds from a corrupted planet, relying only on memory and skill to survive each invisible
-            challenge.
-        </div>
-        <a href="https://store.steampowered.com/app/3954440/RESEED" target="_blank" class="steam-btn">
-            <img src="public/images/steamLogo.png" alt="Steam">
-            STEAM PAGE
-        </a>
-    </main>
-</body>
 
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <img src="assets/img/hd-symbol.png" alt="" style="height: 40px">
+      <img src="assets/img/hd-text.png" alt="Headless Division" style="height: 36px">
+    </a>
+    <nav class="nav" aria-label="Redes">
+      <a href="https://x.com/HeadlessDiv" target="_blank" rel="noopener">X</a>
+      <a href="https://www.tiktok.com/@headless_division" target="_blank" rel="noopener">TikTok</a>
+      <a href="https://www.youtube.com/@HeadlessDivision" target="_blank" rel="noopener">YouTube</a>
+      <div class="lang" role="group" aria-label="Idioma / Language">
+        <button type="button" data-lang="es" aria-pressed="true">ES</button>
+        <button type="button" data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <a class="btn-discord" href="https://discord.gg/F85VcJmTRs" target="_blank" rel="noopener" data-i18n="discord">Únete a Discord</a>
+    </nav>
+  </div>
+</header>
+
+<div class="page">
+  <div class="box wrap">
+
+    <section aria-label="Juegos">
+      <div class="hero">
+        <video id="heroVideo" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
+        <div class="hero-overlay">
+          <img id="heroLogo" class="hero-logo" src="" alt="">
+        </div>
+        <div class="dots" id="dots"></div>
+        <button type="button" class="arrow prev" id="prev" data-i18n-aria="prev" aria-label="Juego anterior">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button type="button" class="arrow next" id="next" data-i18n-aria="next" aria-label="Juego siguiente">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+
+      <div class="game-bar">
+        <p class="game-line" id="gameLine"></p>
+        <div class="buttons">
+          <a class="btn btn-steam" id="btnSteam" href="#" target="_blank" rel="noopener">
+            <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden="true">
+              <circle cx="16" cy="16" r="15" fill="#ffffff"/>
+              <path d="M1.4 19.6l8.2 3.4 9.8-7.2" fill="none" stroke="#1b2838" stroke-width="3.2" stroke-linecap="round"/>
+              <circle cx="20.6" cy="11.6" r="5.6" fill="#1b2838"/>
+              <circle cx="20.6" cy="11.6" r="3.7" fill="#ffffff"/>
+              <circle cx="20.6" cy="11.6" r="2.4" fill="#1b2838"/>
+              <circle cx="10.4" cy="22.4" r="3.9" fill="#1b2838"/>
+              <circle cx="10.4" cy="22.4" r="2" fill="#ffffff"/>
+              <circle cx="10.4" cy="22.4" r="1" fill="#1b2838"/>
+            </svg>
+            <span id="steamLabel"></span>
+          </a>
+          <a class="btn" id="btnPress" href="#" target="_blank" rel="noopener">PRESS KIT</a>
+          <a class="btn" id="btnTrailer" href="#" target="_blank" rel="noopener" data-i18n="trailer">TRÁILER</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="team" id="equipo">
+      <div class="team-inner">
+        <div class="team-text">
+          <span class="tag" data-i18n="teamTag">EL EQUIPO</span>
+          <h2 data-i18n="teamTitle">Un estudio indie de Barcelona</h2>
+          <p data-i18n="teamText">Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.</p>
+        </div>
+        <div class="members">
+          <div class="member"><img src="assets/img/team-mario.jpg" alt="Mario"><strong>Mario</strong><span>Pixel Sorcerer</span></div>
+          <div class="member"><img src="assets/img/team-marc.jpg" alt="Marc"><strong>Marc</strong><span>Coding Wizard</span></div>
+          <div class="member"><img src="assets/img/team-david.jpg" alt="David"><strong>David</strong><span>Chief Fun Architect</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Newsletter: oculta hasta que se implemente. -->
+
+    <footer class="site-footer">
+      <div class="social">
+        <a href="https://x.com/HeadlessDiv" target="_blank" rel="noopener">X</a>
+        <a href="https://www.tiktok.com/@headless_division" target="_blank" rel="noopener">TikTok</a>
+        <a href="https://www.youtube.com/@HeadlessDivision" target="_blank" rel="noopener">YouTube</a>
+        <a href="https://discord.gg/F85VcJmTRs" target="_blank" rel="noopener">Discord</a>
+      </div>
+      <p><span data-i18n="questions">¿Preguntas? Escríbenos a</span> <a href="mailto:contact@headlessdivision.com" style="font-weight: 700">contact@headlessdivision.com</a></p>
+      <div class="legal">
+        <span>© <span id="year">2026</span> Headless Division. <span data-i18n="rights">Todos los derechos reservados.</span></span>
+        <a href="#" data-i18n="legal">Aviso legal</a>
+        <a href="#" data-i18n="privacy">Privacidad</a>
+        <a href="#">Cookies</a>
+      </div>
+    </footer>
+
+  </div>
+</div>
+
+<script>
+// ---- Textos en los dos idiomas ----
+const T = {
+  es: {
+    discord: 'Únete a Discord', prev: 'Juego anterior', next: 'Juego siguiente', see: 'Ver ',
+    buy: 'COMPRAR EN STEAM', wish: 'WISHLIST EN STEAM', trailer: 'TRÁILER',
+    teamTag: 'EL EQUIPO', teamTitle: 'Un estudio indie de Barcelona',
+    teamText: 'Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.',
+    questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.', legal: 'Aviso legal', privacy: 'Privacidad'
+  },
+  en: {
+    discord: 'Join our Discord', prev: 'Previous game', next: 'Next game', see: 'Show ',
+    buy: 'BUY ON STEAM', wish: 'WISHLIST ON STEAM', trailer: 'TRAILER',
+    teamTag: 'THE TEAM', teamTitle: 'An indie studio from Barcelona',
+    teamText: 'Three headless guys (literally, check the name) making short games in our free time, just for fun.',
+    questions: 'Questions? Write to us at', rights: 'All rights reserved.', legal: 'Legal notice', privacy: 'Privacy'
+  }
+};
+
+// ---- Juegos del carrusel ----
+// Para añadir un juego nuevo, añade una entrada a esta lista.
+// released: true → "Comprar en Steam"; false → "Wishlist en Steam".
+// presskit / trailer vacíos → ese botón no aparece.
+const GAMES = [
+  {
+    name: 'RESEED', released: true, logoWidth: '38%',
+    logo: 'assets/img/reseed-logo.png', poster: 'assets/img/reseed-poster.jpg', video: 'assets/video/reseed-loop.mp4',
+    steam: 'https://store.steampowered.com/app/3954440/RESEED/',
+    presskit: 'https://app.notion.com/p/RESEED-Press-Kit-2694c7cbff06804ab394e2f254136a04',
+    trailer: 'https://www.youtube.com/watch?v=nlsVg_DSBM8',
+    line: {
+      es: '¿Y si jugaras a un plataformas sin poder ver las trampas? Rescata las últimas semillas de un planeta corrupto usando solo tu memoria.',
+      en: 'What if you were playing a platformer, but could not see the traps? Rescue the last seeds of a corrupted planet using only your memory.'
+    }
+  },
+  {
+    name: 'DEFLECTOR', released: true, logoWidth: '52%',
+    logo: 'assets/img/deflector-logo.png', poster: 'assets/img/deflector-poster.jpg', video: 'assets/video/deflector-loop.mp4',
+    steam: 'https://store.steampowered.com/app/1736550/Deflector/',
+    presskit: 'https://drive.google.com/drive/folders/1JFWELGP7Rtrc6QVU81X8SpfjOkYKYjh3',
+    trailer: 'https://www.youtube.com/watch?v=hArxu6Vtmuo',
+    line: {
+      es: 'Roguelite de acción en un microcosmos letal: lánzate a mundos plagados de virus y devuélveles su propio infierno de balas.',
+      en: 'An action roguelite in a deadly microcosm: dive into virus-infested worlds and send their bullet hell right back at them.'
+    }
+  }
+];
+
+let current = 0;
+let lang = (localStorage.getItem('hd-lang') || (navigator.language || 'es').slice(0, 2)) === 'en' ? 'en' : 'es';
+
+const $ = (id) => document.getElementById(id);
+const video = $('heroVideo');
+
+function renderGame() {
+  const g = GAMES[current];
+  const t = T[lang];
+  video.poster = g.poster;
+  video.src = g.video;
+  video.muted = true;
+  const p = video.play();
+  if (p && p.catch) p.catch(() => {});
+  $('heroLogo').src = g.logo;
+  $('heroLogo').alt = g.name;
+  $('heroLogo').style.width = g.logoWidth;
+  $('gameLine').textContent = g.line[lang];
+  $('btnSteam').href = g.steam;
+  $('steamLabel').textContent = g.released ? t.buy : t.wish;
+  $('btnPress').href = g.presskit || '#';
+  $('btnPress').hidden = !g.presskit;
+  $('btnTrailer').href = g.trailer || '#';
+  $('btnTrailer').hidden = !g.trailer;
+  document.querySelectorAll('#dots button').forEach((b, k) => {
+    b.setAttribute('aria-current', k === current ? 'true' : 'false');
+    b.setAttribute('aria-label', t.see + GAMES[k].name);
+  });
+}
+
+function renderLang() {
+  const t = T[lang];
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t[el.dataset.i18n]; });
+  document.querySelectorAll('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t[el.dataset.i18nAria]); });
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === lang ? 'true' : 'false'));
+  renderGame();
+}
+
+// Puntos del carrusel
+const dots = $('dots');
+GAMES.forEach((g, k) => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.appendChild(document.createElement('span'));
+  b.addEventListener('click', () => { current = k; renderGame(); });
+  dots.appendChild(b);
+});
+
+// Con un solo juego se ocultan flechas y puntos
+if (GAMES.length < 2) { $('prev').hidden = true; $('next').hidden = true; dots.hidden = true; }
+
+$('prev').addEventListener('click', () => { current = (current - 1 + GAMES.length) % GAMES.length; renderGame(); });
+$('next').addEventListener('click', () => { current = (current + 1) % GAMES.length; renderGame(); });
+
+document.querySelectorAll('.lang button').forEach((b) => b.addEventListener('click', () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem('hd-lang', lang); } catch (e) {}
+  renderLang();
+}));
+
+$('year').textContent = new Date().getFullYear();
+renderLang();
+</script>
+</body>
 </html>
