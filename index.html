@@ -8,7 +8,7 @@
 <link rel="icon" type="image/png" href="assets/img/hd-symbol.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Jost:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
   :root { --box: max(68vw, 900px); }
   * { box-sizing: border-box; }
@@ -22,6 +22,14 @@
   .site-header .wrap { padding: 14px clamp(20px, 3vw, 40px); display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
   .brand { display: flex; align-items: center; gap: 14px; }
   .brand img { display: block; width: auto; }
+  /* Nombre en texto (Jost): una línea en pantallas anchas, dos en las estrechas */
+  .hd-name { font-family: Jost, 'Futura', sans-serif; color: #0a0a0a; font-size: 24px; line-height: 1; white-space: nowrap; }
+  .hd-name b { font-weight: 700; letter-spacing: 0.08em; }
+  .hd-name span { font-weight: 400; letter-spacing: 0.16em; }
+  @media (max-width: 999px) {
+    .hd-name { display: flex; flex-direction: column; gap: 3px; font-size: 22px; }
+    .hd-name span { font-size: 0.5em; letter-spacing: 0.3em; }
+  }
 
   /* Símbolo partido en dos (Logo_1 + Logo_2): se separa al pasar el ratón y se cae al hacer clic */
   .hd-symbol { position: relative; display: block; height: 40px; aspect-ratio: 501 / 556; cursor: pointer; z-index: 10; }
@@ -106,7 +114,7 @@
     .site-header .wrap { padding: 10px 4px; gap: 12px; flex-wrap: nowrap; }
     .brand { gap: 8px; }
     .brand .hd-symbol { height: 28px !important; }
-    .brand .hd-text { height: 22px !important; }
+    .hd-name { font-size: 16px; gap: 2px; }
     .nav { gap: 8px; font-size: 13px; flex-wrap: nowrap; }
     .nav-social { display: none; }
     .lang button { min-width: 32px; min-height: 32px; }
@@ -141,7 +149,7 @@
         <img class="half half-a" src="assets/img/Logo_1.png" alt="">
         <img class="half half-b" src="assets/img/Logo_2.png" alt="">
       </span>
-      <img class="hd-text" src="assets/img/hd-text.png" alt="Headless Division" style="height: 36px">
+      <span class="hd-name"><b>HEADLESS</b> <span>DIVISION</span></span>
     </a>
     <nav class="nav" aria-label="Redes">
       <a class="nav-social" href="https://x.com/HeadlessDiv" target="_blank" rel="noopener">X</a>
@@ -190,7 +198,7 @@
     <section class="team" id="equipo">
       <div class="team-inner">
         <div class="team-text">
-          <span class="tag" data-i18n="teamTag">HEADLESS DIVISION</span>
+          <span class="tag" data-i18n="teamTag">EL EQUIPO</span>
           <h2 data-i18n="teamTitle">Un estudio indie de Barcelona</h2>
           <p data-i18n="teamText">Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.</p>
         </div>
@@ -229,14 +237,14 @@ const T = {
   es: {
     discord: 'Únete a Discord', prev: 'Juego anterior', next: 'Juego siguiente', see: 'Ver ',
     buy: 'COMPRAR EN STEAM', wish: 'WISHLIST EN STEAM', buyShort: 'COMPRAR', wishShort: 'WISHLIST', trailer: 'TRÁILER',
-    teamTag: 'HEADLESS DIVISION', teamTitle: 'Un estudio indie de Barcelona',
+    teamTag: 'EL EQUIPO', teamTitle: 'Un estudio indie de Barcelona',
     teamText: 'Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.',
     questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.', legal: 'Aviso legal', privacy: 'Privacidad'
   },
   en: {
     discord: 'Join our Discord', prev: 'Previous game', next: 'Next game', see: 'Show ',
     buy: 'BUY ON STEAM', wish: 'WISHLIST ON STEAM', buyShort: 'BUY', wishShort: 'WISHLIST', trailer: 'TRAILER',
-    teamTag: 'HEADLESS DIVISION', teamTitle: 'An indie studio from Barcelona',
+    teamTag: 'THE TEAM', teamTitle: 'An indie studio from Barcelona',
     teamText: 'Three headless guys (literally, check the name) making short games in our free time, just for fun.',
     questions: 'Questions? Write to us at', rights: 'All rights reserved.', legal: 'Legal notice', privacy: 'Privacy'
   }
