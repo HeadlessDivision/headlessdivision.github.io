@@ -5,10 +5,22 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Headless Division · Indie games from Barcelona</title>
 <meta name="description" content="Headless Division: estudio indie de Barcelona. RESEED y Deflector.">
+<link rel="canonical" href="https://www.headlessdivision.com/">
 <link rel="icon" type="image/png" href="assets/img/hd-symbol.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Jost:wght@400;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<!-- Vista previa al compartir el enlace (Discord, X, WhatsApp...). Las URLs deben ser absolutas. -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Headless Division">
+<meta property="og:title" content="Headless Division · Indie games from Barcelona">
+<meta property="og:description" content="Estudio indie de Barcelona. Creadores de RESEED y Deflector.">
+<meta property="og:url" content="https://www.headlessdivision.com/">
+<meta property="og:image" content="https://www.headlessdivision.com/assets/img/og-image.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Headless Division">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@HeadlessDiv">
+<link rel="preload" href="assets/fonts/inter-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/fonts/fonts.css">
 <style>
   :root { --box: max(68vw, 900px); }
   * { box-sizing: border-box; }
@@ -74,17 +86,20 @@
   /* Carousel */
   .hero { position: relative; aspect-ratio: 16 / 9; background: #1e1e1e; overflow: hidden; }
   /* Una capa por juego: se cambia con fundido, sin recargar el vídeo */
-  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0.5s ease; }
-  .slide.active { opacity: 1; }
+  /* El juego que sale se queda opaco debajo (se oculta de golpe a los 0.5s) y el nuevo aparece encima:
+     así nunca se transparenta el fondo y el degradado no parpadea */
+  .slide { position: absolute; inset: 0; opacity: 0; transition: opacity 0s 0.5s; }
+  .slide.active { opacity: 1; z-index: 1; transition: opacity 0.5s ease; }
   /* Zoom para recortar las franjas negras que traen algunos vídeos */
   .hero video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; transform: scale(1.15); }
-  .hero-overlay { position: absolute; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 0 96px; }
+  /* El final del vídeo se funde con el fondo de la barra (#111111, el de .box) para que parezcan un solo bloque */
+  .hero-overlay { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 65%, #111111 100%), rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; padding: 0 96px; }
   .hero-logo { height: auto; max-width: 760px; display: block; filter: drop-shadow(0 6px 24px rgba(0, 0, 0, 0.6)); }
-  .dots { position: absolute; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 4px; }
+  .dots { position: absolute; z-index: 2; left: 0; right: 0; bottom: 16px; display: flex; justify-content: center; gap: 4px; }
   .dots button { width: 44px; height: 44px; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .dots span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid #f2f2f2; }
   .dots button[aria-current="true"] span { background: #f2f2f2; }
-  .arrow { position: absolute; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(242, 242, 242, 0.5); background: transparent; color: #f2f2f2; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .arrow { position: absolute; z-index: 2; top: 50%; transform: translateY(-50%); width: 52px; height: 52px; border-radius: 50%; border: 2px solid rgba(242, 242, 242, 0.5); background: transparent; color: #f2f2f2; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   .arrow.prev { left: 24px; }
   .arrow.next { right: 24px; }
 
@@ -242,9 +257,6 @@
       </div>
       <div class="legal">
         <span>© <span id="year">2026</span> Headless Division. <span data-i18n="rights">Todos los derechos reservados.</span></span>
-        <a href="#" data-i18n="legal">Aviso legal</a>
-        <a href="#" data-i18n="privacy">Privacidad</a>
-        <a href="#">Cookies</a>
       </div>
     </footer>
 
@@ -259,14 +271,14 @@ const T = {
     buy: 'COMPRAR EN STEAM', wish: 'WISHLIST EN STEAM', buyShort: 'COMPRAR', wishShort: 'WISHLIST', trailer: 'TRÁILER',
     teamTag: 'EL EQUIPO', teamTitle: 'Un estudio indie de Barcelona',
     teamText: 'Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.',
-    questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.', legal: 'Aviso legal', privacy: 'Privacidad'
+    questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.'
   },
   en: {
     discord: 'Join our Discord', prev: 'Previous game', next: 'Next game', see: 'Show ',
     buy: 'BUY ON STEAM', wish: 'WISHLIST ON STEAM', buyShort: 'BUY', wishShort: 'WISHLIST', trailer: 'TRAILER',
     teamTag: 'THE TEAM', teamTitle: 'An indie studio from Barcelona',
     teamText: 'Three headless guys (literally, check the name) making short games in our free time, just for fun.',
-    questions: 'Questions? Write to us at', rights: 'All rights reserved.', legal: 'Legal notice', privacy: 'Privacy'
+    questions: 'Questions? Write to us at', rights: 'All rights reserved.'
   }
 };
 
@@ -277,7 +289,7 @@ const T = {
 const GAMES = [
   {
     name: 'RESEED', released: true, logoWidth: '38%',
-    logo: 'assets/img/reseed-logo.png', poster: 'assets/img/reseed-poster.jpg', video: 'assets/video/reseed-loop.mp4',
+    logo: 'assets/img/reseed-logo.png', poster: 'assets/img/reseed-poster.jpg', video: 'assets/video/reseed-loop-comprimido.mp4',
     steam: 'https://store.steampowered.com/app/3954440/RESEED/',
     presskit: 'https://app.notion.com/p/RESEED-Press-Kit-2694c7cbff06804ab394e2f254136a04',
     trailer: 'https://www.youtube.com/watch?v=nlsVg_DSBM8',
@@ -288,7 +300,7 @@ const GAMES = [
   },
   {
     name: 'DEFLECTOR', released: true, logoWidth: '52%',
-    logo: 'assets/img/deflector-logo.png', poster: 'assets/img/deflector-poster.jpg', video: 'assets/video/deflector-loop.mp4',
+    logo: 'assets/img/deflector-logo.png', poster: 'assets/img/deflector-poster.jpg', video: 'assets/video/deflector-loop-comprimido.mp4',
     steam: 'https://store.steampowered.com/app/1736550/Deflector/',
     presskit: 'https://drive.google.com/drive/folders/1JFWELGP7Rtrc6QVU81X8SpfjOkYKYjh3',
     trailer: 'https://www.youtube.com/watch?v=hArxu6Vtmuo',

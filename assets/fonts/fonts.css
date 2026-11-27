@@ -1,0 +1,23 @@
+/* Fuentes alojadas aquí (no en Google Fonts) para no enviar la IP de los visitantes a terceros.
+   Subconjunto "latin" de cada fuente variable (cubre español e inglés). Licencia: SIL OFL 1.1, ver OFL-*.txt */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(inter-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Jost';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url(jost-latin.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Space Grotesk';
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url(space-grotesk-latin.woff2) format('woff2');
+}
