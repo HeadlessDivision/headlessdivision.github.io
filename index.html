@@ -105,7 +105,10 @@
 
   .game-bar { display: flex; flex-wrap: wrap; gap: 24px 48px; align-items: center; justify-content: space-between; padding: 32px clamp(20px, 3vw, 48px); border-bottom: 1px solid #2a2a2a; }
   /* Todas las descripciones en la misma celda: la altura es la de la más larga y no salta al cambiar */
-  .game-line { flex: 1 1 360px; max-width: 760px; margin: 0; color: #d6d6d6; display: grid; }
+  .game-info { flex: 1 1 360px; max-width: 760px; display: flex; flex-direction: column; gap: 6px; }
+  .game-date { margin: 0; font-size: 13px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: #9a9a9a; }
+  .game-date[hidden] { display: none; }
+  .game-line { margin: 0; color: #d6d6d6; display: grid; }
   .game-line span { grid-area: 1 / 1; visibility: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   .game-line span.active { visibility: visible; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
@@ -219,7 +222,10 @@
       </div>
 
       <div class="game-bar">
-        <p class="game-line" id="gameLine"></p>
+        <div class="game-info">
+          <p class="game-date" id="gameDate"></p>
+          <p class="game-line" id="gameLine"></p>
+        </div>
         <div class="buttons" id="buttons">
           <div class="stores" id="stores"></div>
           <a class="btn" id="btnPress" href="#" target="_blank" rel="noopener">PRESS KIT</a>
@@ -233,7 +239,7 @@
         <div class="team-text">
           <span class="tag" data-i18n="teamTag">EL EQUIPO</span>
           <h2 data-i18n="teamTitle">Un estudio indie de Barcelona</h2>
-          <p data-i18n="teamText">Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.</p>
+          <p data-i18n="teamText">Un día alguien nos dijo que íbamos como pollos sin cabeza. Y tenía toda la razón, así que nos lo quedamos de nombre (en inglés, que queda mejor). Ahora estamos intentando dar con la fórmula para hacer juegos cortos, divertidos y con alguna idea que te vuele la cabeza.</p>
         </div>
         <div class="members">
           <div class="member"><img src="assets/img/team-mario.jpg" alt="Mario"><strong>Mario</strong></div>
@@ -272,20 +278,22 @@
 </div>
 
 <script>
-// ---- Textos en los dos idiomas ----
+// ---- Textos en cada idioma ----
 const T = {
   es: {
     discord: 'Únete a Discord', prev: 'Juego anterior', next: 'Juego siguiente', see: 'Ver ',
     buy: 'COMPRAR EN ', wish: 'WISHLIST EN ', trailer: 'TRÁILER',
+    releasedOn: 'Lanzado el ', comingOn: 'Lanzamiento: ',
     teamTag: 'EL EQUIPO', teamTitle: 'Un estudio indie de Barcelona',
-    teamText: 'Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.',
+    teamText: 'Un día alguien nos dijo que íbamos como pollos sin cabeza. Y tenía toda la razón, así que nos lo quedamos de nombre (en inglés, que queda mejor). Ahora estamos intentando dar con la fórmula para hacer juegos cortos, divertidos y con alguna idea que te vuele la cabeza.',
     questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.'
   },
   en: {
     discord: 'Join our Discord', prev: 'Previous game', next: 'Next game', see: 'Show ',
     buy: 'BUY ON ', wish: 'WISHLIST ON ', trailer: 'TRAILER',
+    releasedOn: 'Released ', comingOn: 'Release: ',
     teamTag: 'THE TEAM', teamTitle: 'An indie studio from Barcelona',
-    teamText: 'Three headless guys (literally, check the name) making short games in our free time, just for fun.',
+    teamText: 'Someone once told us we were running around like headless chickens. Fair enough, so we kept it as our name. Now we’re trying to crack the recipe for short, fun games that’ll make you lose your head too.',
     questions: 'Questions? Write to us at', rights: 'All rights reserved.'
   }
 };
@@ -297,11 +305,12 @@ const STORES = { steam: 'Steam', epic: 'Epic Games', xbox: 'Xbox', playstation: 
 // ---- Juegos del carrusel ----
 // Para añadir un juego nuevo, añade una entrada a esta lista.
 // released: true → "Comprar en ..."; false → "Wishlist en ...".
-// stores: una URL por tienda (o { es, en } si cambia según el idioma). Las que no estén no salen.
+// stores: una URL por tienda (o { es, en } si cambia según el idioma; si falta uno, se usa el de es). Las que no estén no salen.
+// releaseDate: 'AAAA-MM-DD' se muestra como fecha; otro texto (p. ej. '2027' o 'Q1 2027') tal cual; vacío → no sale.
 // presskit / trailer vacíos → ese botón no aparece.
 const GAMES = [
   {
-    name: 'RESEED', released: true, logoWidth: '38%',
+    name: 'RESEED', released: true, releaseDate: '2026-04-16', logoWidth: '38%',
     logo: 'assets/img/reseed-logo.png', poster: 'assets/img/reseed-poster.jpg', video: 'assets/video/reseed-loop-comprimido.mp4',
     stores: {
       steam: 'https://store.steampowered.com/app/3954440/RESEED/'
@@ -314,7 +323,7 @@ const GAMES = [
     }
   },
   {
-    name: 'DEFLECTOR', released: true, logoWidth: '52%',
+    name: 'DEFLECTOR', released: true, releaseDate: '2023-03-24', logoWidth: '52%',
     logo: 'assets/img/deflector-logo.png', poster: 'assets/img/deflector-poster.jpg', video: 'assets/video/deflector-loop-comprimido.mp4',
     stores: {
       steam: 'https://store.steampowered.com/app/1736550/Deflector/',
@@ -336,7 +345,9 @@ const GAMES = [
 ];
 
 let current = 0;
-let lang = (localStorage.getItem('hd-lang') || (navigator.language || 'es').slice(0, 2)) === 'en' ? 'en' : 'es';
+const LOCALES = { es: 'es-ES', en: 'en-US' };
+let lang = localStorage.getItem('hd-lang') || (navigator.language || 'es').slice(0, 2);
+if (!T[lang]) lang = 'es';
 
 const $ = (id) => document.getElementById(id);
 
@@ -389,7 +400,13 @@ function goTo(k) {
 function renderGame() {
   const g = GAMES[current];
   const t = T[lang];
-  lines.forEach((el, k) => { el.textContent = GAMES[k].line[lang]; });
+  lines.forEach((el, k) => { el.textContent = GAMES[k].line[lang] || GAMES[k].line.es; });
+  const d = g.releaseDate || '';
+  const dateText = /^\d{4}-\d{2}-\d{2}$/.test(d)
+    ? new Date(d).toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
+    : d;
+  $('gameDate').textContent = (g.released ? t.releasedOn : t.comingOn) + dateText;
+  $('gameDate').hidden = !d;
   const keys = Object.keys(STORES).filter((k) => g.stores[k]);
   $('buttons').classList.toggle('multi', keys.length > 1);
   $('stores').replaceChildren(...keys.map((k) => {
@@ -397,7 +414,7 @@ function renderGame() {
     const label = (g.released ? t.buy : t.wish) + STORES[k].toUpperCase();
     const a = document.createElement('a');
     a.className = 'btn btn-store store-' + k;
-    a.href = typeof url === 'string' ? url : url[lang];
+    a.href = typeof url === 'string' ? url : (url[lang] || url.es);
     a.target = '_blank'; a.rel = 'noopener';
     a.setAttribute('aria-label', label); a.title = label;
     const icon = document.createElement('img');
