@@ -77,7 +77,7 @@
   .lang button { min-width: 36px; min-height: 36px; border: 0; border-radius: 4px; background: transparent; color: #6b6b6b; font: inherit; font-weight: 700; cursor: pointer; }
   .lang button[aria-pressed="true"] { background: #0a0a0a; color: #ffffff; }
   .btn-discord { background: #5865f2; color: #ffffff !important; padding: 10px 16px; border-radius: 6px; display: inline-flex; align-items: center; min-height: 24px; }
-  .d-short, .s-short { display: none; }
+  .d-short { display: none; }
 
   /* Main box */
   .page { padding: clamp(12px, 2vw, 32px); }
@@ -110,9 +110,17 @@
   .game-line span.active { visibility: visible; }
   .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
   .btn { border: 2px solid #f2f2f2; font-weight: 700; font-size: 14px; padding: 12px 20px; border-radius: 6px; letter-spacing: 0.06em; display: inline-flex; align-items: center; }
-  .btn-steam { border-color: #66c0f4; background: linear-gradient(90deg, #1b2838, #2a475e); color: #ffffff; padding: 10px 20px 10px 12px; gap: 12px; }
   .btn[hidden] { display: none; }
-  .steam-icon { display: block; flex: none; }
+  /* Tiendas: un botón cuadrado con el icono de cada una */
+  .stores { display: flex; gap: 8px; }
+  .btn-store { justify-content: center; padding: 10px; transition: filter 0.2s; }
+  .btn-store:hover, .btn-store:focus-visible { filter: brightness(1.2); }
+  .btn-store img { display: block; flex: none; width: 26px; height: 26px; }
+  .store-steam { border-color: #66c0f4; background: linear-gradient(90deg, #1b2838, #2a475e); }
+  .store-epic { border-color: #8a8a8a; background: #2a2a2a; }
+  .store-xbox { border-color: #52b043; background: #107c10; }
+  .store-playstation { border-color: #4d9fff; background: #0070d1; }
+  .store-switch { border-color: #ff6b6b; background: #e60012; }
 
   /* Team */
   .team { background: #171717; padding: clamp(56px, 6vw, 96px) clamp(20px, 3vw, 48px); }
@@ -151,9 +159,12 @@
     .game-line span { display: block; -webkit-line-clamp: unset; overflow: visible; }
     .buttons { flex: 1 1 100%; flex-wrap: nowrap; gap: 8px; }
     .btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; font-size: 12px; letter-spacing: 0.03em; padding: 10px 8px; }
-    .btn-steam { padding: 8px 10px 8px 8px; gap: 6px; }
-    .btn-steam .steam-icon { width: 20px; height: 20px; }
-    .s-long { display: none; } .s-short { display: inline; }
+    /* Con varias tiendas, los iconos ocupan su propia fila */
+    .buttons.multi { flex-wrap: wrap; }
+    .buttons.multi .stores { flex: 1 1 100%; }
+    .stores { flex: 1 1 auto; }
+    .btn-store { padding: 8px; }
+    .btn-store img { width: 20px; height: 20px; }
     .hero-overlay { padding: 0 64px; }
     .arrow { width: 40px; height: 40px; }
     .arrow.prev { left: 10px; } .arrow.next { right: 10px; }
@@ -163,8 +174,8 @@
     .game-bar { padding-left: 14px; padding-right: 14px; }
     .buttons { gap: 6px; }
     .btn { font-size: 11px; letter-spacing: 0.02em; padding: 9px 6px; }
-    .btn-steam { padding: 7px 8px 7px 6px; gap: 5px; }
-    .btn-steam .steam-icon { width: 18px; height: 18px; }
+    .btn-store { padding: 7px; }
+    .btn-store img { width: 18px; height: 18px; }
   }
 </style>
 </head>
@@ -209,11 +220,8 @@
 
       <div class="game-bar">
         <p class="game-line" id="gameLine"></p>
-        <div class="buttons">
-          <a class="btn btn-steam" id="btnSteam" href="#" target="_blank" rel="noopener">
-            <img class="steam-icon" src="assets/img/steam-logo.png" alt="" width="26" height="26">
-            <span class="s-long" id="steamLabel"></span><span class="s-short" id="steamShort"></span>
-          </a>
+        <div class="buttons" id="buttons">
+          <div class="stores" id="stores"></div>
           <a class="btn" id="btnPress" href="#" target="_blank" rel="noopener">PRESS KIT</a>
           <a class="btn" id="btnTrailer" href="#" target="_blank" rel="noopener" data-i18n="trailer">TRÁILER</a>
         </div>
@@ -268,29 +276,36 @@
 const T = {
   es: {
     discord: 'Únete a Discord', prev: 'Juego anterior', next: 'Juego siguiente', see: 'Ver ',
-    buy: 'COMPRAR EN STEAM', wish: 'WISHLIST EN STEAM', buyShort: 'COMPRAR', wishShort: 'WISHLIST', trailer: 'TRÁILER',
+    buy: 'COMPRAR EN ', wish: 'WISHLIST EN ', trailer: 'TRÁILER',
     teamTag: 'EL EQUIPO', teamTitle: 'Un estudio indie de Barcelona',
     teamText: 'Tres tíos sin cabeza (literalmente, mira el nombre) haciendo juegos cortitos durante nuestros ratos libres, para pasarlo bien.',
     questions: '¿Preguntas? Escríbenos a', rights: 'Todos los derechos reservados.'
   },
   en: {
     discord: 'Join our Discord', prev: 'Previous game', next: 'Next game', see: 'Show ',
-    buy: 'BUY ON STEAM', wish: 'WISHLIST ON STEAM', buyShort: 'BUY', wishShort: 'WISHLIST', trailer: 'TRAILER',
+    buy: 'BUY ON ', wish: 'WISHLIST ON ', trailer: 'TRAILER',
     teamTag: 'THE TEAM', teamTitle: 'An indie studio from Barcelona',
     teamText: 'Three headless guys (literally, check the name) making short games in our free time, just for fun.',
     questions: 'Questions? Write to us at', rights: 'All rights reserved.'
   }
 };
 
+// ---- Tiendas ----
+// Orden en que salen los botones. El icono de cada una está en assets/img/store-<clave>.svg
+const STORES = { steam: 'Steam', epic: 'Epic Games', xbox: 'Xbox', playstation: 'PlayStation', switch: 'Nintendo Switch' };
+
 // ---- Juegos del carrusel ----
 // Para añadir un juego nuevo, añade una entrada a esta lista.
-// released: true → "Comprar en Steam"; false → "Wishlist en Steam".
+// released: true → "Comprar en ..."; false → "Wishlist en ...".
+// stores: una URL por tienda (o { es, en } si cambia según el idioma). Las que no estén no salen.
 // presskit / trailer vacíos → ese botón no aparece.
 const GAMES = [
   {
     name: 'RESEED', released: true, logoWidth: '38%',
     logo: 'assets/img/reseed-logo.png', poster: 'assets/img/reseed-poster.jpg', video: 'assets/video/reseed-loop-comprimido.mp4',
-    steam: 'https://store.steampowered.com/app/3954440/RESEED/',
+    stores: {
+      steam: 'https://store.steampowered.com/app/3954440/RESEED/'
+    },
     presskit: 'https://app.notion.com/p/RESEED-Press-Kit-2694c7cbff06804ab394e2f254136a04',
     trailer: 'https://www.youtube.com/watch?v=nlsVg_DSBM8',
     line: {
@@ -301,7 +316,16 @@ const GAMES = [
   {
     name: 'DEFLECTOR', released: true, logoWidth: '52%',
     logo: 'assets/img/deflector-logo.png', poster: 'assets/img/deflector-poster.jpg', video: 'assets/video/deflector-loop-comprimido.mp4',
-    steam: 'https://store.steampowered.com/app/1736550/Deflector/',
+    stores: {
+      steam: 'https://store.steampowered.com/app/1736550/Deflector/',
+      epic: 'https://store.epicgames.com/p/deflector-fedbe0',
+      xbox: 'https://www.xbox.com/games/store/deflector/9P08Z926GJVT',
+      playstation: 'https://store.playstation.com/concept/10007549',
+      switch: {
+        es: 'https://www.nintendo.com/es-es/Games/Nintendo-Switch-games/Game-2442667.html',
+        en: 'https://www.nintendo.com/en-gb/Games/Nintendo-Switch-download-software/Deflector-2442667.html'
+      }
+    },
     presskit: 'https://drive.google.com/drive/folders/1JFWELGP7Rtrc6QVU81X8SpfjOkYKYjh3',
     trailer: 'https://www.youtube.com/watch?v=hArxu6Vtmuo',
     line: {
@@ -366,9 +390,21 @@ function renderGame() {
   const g = GAMES[current];
   const t = T[lang];
   lines.forEach((el, k) => { el.textContent = GAMES[k].line[lang]; });
-  $('btnSteam').href = g.steam;
-  $('steamLabel').textContent = g.released ? t.buy : t.wish;
-  $('steamShort').textContent = g.released ? t.buyShort : t.wishShort;
+  const keys = Object.keys(STORES).filter((k) => g.stores[k]);
+  $('buttons').classList.toggle('multi', keys.length > 1);
+  $('stores').replaceChildren(...keys.map((k) => {
+    const url = g.stores[k];
+    const label = (g.released ? t.buy : t.wish) + STORES[k].toUpperCase();
+    const a = document.createElement('a');
+    a.className = 'btn btn-store store-' + k;
+    a.href = typeof url === 'string' ? url : url[lang];
+    a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', label); a.title = label;
+    const icon = document.createElement('img');
+    icon.src = 'assets/img/store-' + k + '.svg'; icon.alt = ''; icon.width = 26; icon.height = 26;
+    a.appendChild(icon);
+    return a;
+  }));
   $('btnPress').href = g.presskit || '#';
   $('btnPress').hidden = !g.presskit;
   $('btnTrailer').href = g.trailer || '#';
